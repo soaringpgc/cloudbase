@@ -125,6 +125,7 @@ class Cloud_Base_Public {
 		add_shortcode( 'squawk_sheet', array( $this, 'squawk_sheet' ) );
  		add_shortcode( 'edit_user_roles', array( $this, 'edit_user_roles' ) );
 		add_shortcode( 'display_candidates', array( $this, 'display_canidate_members' ) );
+		add_shortcode( 'cloudbase_weather', array( $this, 'cloudbase_weather' ) );
 	} // register_shortcodes()		
 // // needed for display_flights shortcode.
 // 	public function display_flights($atts = array() ){
@@ -204,6 +205,24 @@ class Cloud_Base_Public {
 		ob_end_clean();
 		return $output;
     }
+    public function cloudbase_weather($atts = array() ){
+		$atts = array_change_key_case( (array) $atts, CASE_LOWER );
+		wp_enqueue_script(  'htmx_script');	
+		wp_enqueue_script(  'hyperscript');				
+		ob_start();
+	    	$atts = array_change_key_case( (array) $atts, CASE_LOWER );
+	    	$status_atts = shortcode_atts(array( 'details'=>"false", 'hpage'=>""), $atts, 'display_status');
+
+		$dateToBePassed = array('nonce' => wp_create_nonce( 'wp_rest' ));   	
+     	wp_add_inline_script(  $this->cloud_base, 'const signoff_public_vars = ' .  $dateToBePassed  , 'before');				
+		ob_start();
+	    	$atts = array_change_key_case( (array) $atts, CASE_LOWER );
+			include ('partials/cloudbase_weather.php');
+		$output = ob_get_contents();
+		ob_end_clean();
+		return $output;
+    }
+        
     public function cb_no_fly($atts = array() ){
     
 		include_once 'partials/cloud-base-no_fly.php';
